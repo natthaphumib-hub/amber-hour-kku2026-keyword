@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin – The Amber Hour</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@300;400;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --gold: #D7B17A;
+    --gold-bright: #F0D09A;
+    --gold-deep: #A07840;
+    --bronze: #8B5E1A;
+    --cream: #EDE0C4;
+    --amber: #C08030;
+    --bg0: #080400;
+    --bg1: #0F0703;
+    --bg2: #1A0D04;
+    --card-bg: rgba(20, 12, 4, 0.85);
+    --card-border: rgba(160, 120, 64, 0.25);
+    --text-primary: #EDE0C4;
+    --text-secondary: #A07840;
+    --text-muted: #6B4E2A;
+    --danger: #C0392B;
+    --danger-bg: rgba(192, 57, 43, 0.15);
+    --danger-border: rgba(192, 57, 43, 0.4);
+    --success: #2ECC71;
+    --success-bg: rgba(46, 204, 113, 0.1);
+  }
+
+  html, body {
+    width: 100%; min-height: 100%;
+    background: var(--bg0);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+  }
+
+  /* Header */
+  .admin-header {
+    background: linear-gradient(135deg, var(--bg1), var(--bg2));
+    border-bottom: 1px solid var(--card-border);
+    padding: 1.2rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .admin-header h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+  }
+  .admin-header .badge {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    background: rgba(215,177,122,0.12);
+    border: 1px solid var(--card-border);
+    color: var(--gold-deep);
+    padding: 0.3em 0.9em;
+    border-radius: 20px;
+  }
+
+  /* Layout */
+  .admin-body {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto;
+    gap: 1.25rem;
+  }
+  @media (max-width: 700px) {
+    .admin-body { grid-template-columns: 1fr; }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    backdrop-filter: blur(12px);
+  }
+  .card.full-width { grid-column: 1 / -1; }
+  .card-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    display: flex; align-items: center; gap: 0.5em;
+  }
+  .card-label::before {
+    content: '';
+    display: inline-block;
+    width: 20px; height: 1px;
+    background: var(--gold-deep);
+    opacity: 0.5;
+  }
+
+  /* State indicator */
+  #state-indicator {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.25rem;
+    background: rgba(215,177,122,0.05);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+  }
+  .state-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+  .state-dot.idle     { background: var(--text-muted); }
+  .state-dot.active   { background: var(--gold); box-shadow: 0 0 8px var(--gold); animation: dotPulse 1.5s infinite; }
+  .state-dot.running  { background: #2ECC71; box-shadow: 0 0 8px #2ECC71; }
+  .state-dot.overtime { background: #FF7B00; box-shadow: 0 0 8px #FF7B00; }
+  .state-dot.ended    { background: var(--danger); }
+  @keyframes dotPulse {
+    0%, 100% { opacity: 1; } 50% { opacity: 0.4; }
+  }
+  #state-text {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    color: var(--text-secondary);
+  }
+  #current-keyword-display {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    color: var(--gold);
+    margin-left: auto;
+    letter-spacing: 0.1em;
+  }
+
+  /* Form elements */
+  select, input {
+    width: 100%;
+    background: rgba(215,177,122,0.05);
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    padding: 0.7rem 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+    margin-bottom: 0.75rem;
+  }
+  select:focus, input:focus {
+    border-color: var(--gold-deep);
+  }
+  select option {
+    background: #1A0D04;
+    color: var(--text-primary);
+  }
+  label {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: 0.35rem;
+  }
+
+  /* Buttons */
+  .btn {
+    width: 100%;
+    padding: 0.85rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.78rem;
+    letter-spacing: 0.3em;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 0.5em;
+  }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn-gold {
+    background: linear-gradient(135deg, var(--bronze), var(--amber));
+    color: #FFF8E7;
+    box-shadow: 0 4px 20px rgba(192,128,48,0.3);
+  }
+  .btn-gold:hover:not(:disabled) {
+    background: linear-gradient(135deg, var(--amber), var(--gold));
+    box-shadow: 0 6px 28px rgba(215,177,122,0.4);
+    transform: translateY(-1px);
+  }
+  .btn-gold:active:not(:disabled) { transform: translateY(0); }
+
+  .btn-danger {
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    color: #E74C3C;
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: rgba(192,57,43,0.25);
+  }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--card-border);
+    color: var(--text-secondary);
+  }
+  .btn-outline:hover:not(:disabled) {
+    border-color: var(--gold-deep);
+    color: var(--gold);
+  }
+
+  .btn-sm {
+    width: auto;
+    padding: 0.5rem 1rem;
+    font-size: 0.65rem;
+  }
+
+  /* Draw button big */
+  .btn-draw {
+    padding: 1.1rem 2rem;
+    font-size: 0.85rem;
+    background: linear-gradient(135deg, #8B5E1A, #C08030, #D7B17A);
+    color: #1A0D04;
+    box-shadow: 0 0 0 0 rgba(215,177,122,0.4);
+    letter-spacing: 0.4em;
+  }
+  .btn-draw:hover:not(:disabled) {
+    box-shadow: 0 0 24px 4px rgba(215,177,122,0.35);
+    transform: translateY(-2px);
+  }
+  .btn-draw.pulsing {
+    animation: drawPulse 2s ease-in-out infinite;
+  }
+  @keyframes drawPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(215,177,122,0.5); }
+    50%       { box-shadow: 0 0 20px 6px rgba(215,177,122,0.2); }
+  }
+
+  /* Timer display in admin */
+  #admin-timer {
+    text-align: center;
+    padding: 1rem 0 0.5rem;
+  }
+  #admin-timer-num {
+    font-family: 'Cinzel', serif;
+    font-size: 2.2rem;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+    transition: color 0.4s;
+  }
+  #admin-timer-num.orange { color: #FF7B00; }
+  #admin-timer-num.red    { color: #FF4444; }
+  #admin-timer-label {
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    color: var(--text-muted);
+    margin-top: 0.2em;
+  }
+
+  /* Log table */
+  .log-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+  .log-table th {
+    font-family: 'Cinzel', serif;
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--card-border);
+    padding: 0.4rem 0.5rem;
+    text-align: left;
+  }
+  .log-table td {
+    padding: 0.5rem 0.5rem;
+    border-bottom: 1px solid rgba(160,120,64,0.1);
+    color: var(--text-secondary);
+  }
+  .log-table td:first-child { color: var(--text-muted); font-size: 0.68rem; }
+  .log-table td.keyword-cell { color: var(--gold); font-family: 'Cormorant Garamond', serif; font-size: 1rem; }
+
+  /* Status badge */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2em 0.7em;
+    border-radius: 20px;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    font-family: 'Inter', sans-serif;
+  }
+  .status-waiting  { background: rgba(107,78,42,0.2); color: var(--text-muted); border: 1px solid rgba(107,78,42,0.3); }
+  .status-done     { background: var(--success-bg); color: var(--success); border: 1px solid rgba(46,204,113,0.2); }
+  .status-current  { background: rgba(215,177,122,0.15); color: var(--gold); border: 1px solid var(--card-border); }
+
+  /* Notification */
+  #notification {
+    position: fixed; top: 1.5rem; right: 1.5rem;
+    padding: 0.75rem 1.25rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-family: 'Inter', sans-serif;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.3s;
+    pointer-events: none;
+    z-index: 999;
+    max-width: 280px;
+    letter-spacing: 0.05em;
+  }
+  #notification.show {
+    opacity: 1; transform: translateY(0);
+  }
+  #notification.success { background: rgba(46,204,113,0.15); border: 1px solid rgba(46,204,113,0.3); color: #2ECC71; }
+  #notification.error   { background: var(--danger-bg); border: 1px solid var(--danger-border); color: #E74C3C; }
+  #notification.info    { background: rgba(215,177,122,0.1); border: 1px solid var(--card-border); color: var(--gold); }
+
+  /* Settings row */
+  .settings-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.75rem; }
+  @media (max-width: 500px) { .settings-row { grid-template-columns: 1fr; } }
+
+  /* Divider */
+  .gold-divider {
+    width: 100%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-deep), transparent);
+    margin: 1rem 0;
+    opacity: 0.4;
+  }
+
+  /* Spinner */
+  .spin {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid rgba(215,177,122,0.3);
+    border-top-color: var(--gold);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div id="notification"></div>
+
+<div class="admin-header">
+  <h1>THE AMBER HOUR &nbsp;·&nbsp; ADMIN</h1>
+  <span class="badge">MC ED KKU 2026</span>
+</div>
+
+<div class="admin-body">
+
+  <!-- STATUS CARD -->
+  <div class="card full-width">
+    <div class="card-label">Live Status</div>
+    <div id="state-indicator">
+      <div class="state-dot idle" id="state-dot"></div>
+      <div id="state-text">IDLE — Waiting to start</div>
+      <div id="current-keyword-display">—</div>
+    </div>
+    <div id="admin-timer">
+      <div id="admin-timer-num">00:00</div>
+      <div id="admin-timer-label">ELAPSED TIME</div>
+    </div>
+  </div>
+
+  <!-- CONTESTANT CARD -->
+  <div class="card">
+    <div class="card-label">Select Contestant</div>
+    <label>Contestant</label>
+    <select id="contestant-select">
+      <option value="">— Loading... —</option>
+    </select>
+    <div id="contestant-status-row" style="font-size:0.72rem; color:var(--text-muted); margin-bottom:0.75rem; min-height:1.2em;"></div>
+    <button class="btn btn-draw pulsing" id="btn-draw" disabled onclick="startDraw()">
+      ✦ &nbsp; START DRAW &nbsp; ✦
+    </button>
+    <div class="gold-divider"></div>
+    <button class="btn btn-outline" id="btn-next" onclick="nextContestant()" style="margin-top:0.25rem;">
+      &#10148; &nbsp; NEXT CONTESTANT
+    </button>
+  </div>
+
+  <!-- CONTROL CARD -->
+  <div class="card">
+    <div class="card-label">Controls</div>
+    <button class="btn btn-danger" id="btn-stop" onclick="emergencyStop()" style="margin-bottom:0.75rem;">
+      &#9632; &nbsp; EMERGENCY STOP
+    </button>
+    <button class="btn btn-outline" id="btn-reset" onclick="resetRound()" style="margin-bottom:0.75rem;">
+      &#10227; &nbsp; RESET ROUND
+    </button>
+    <div class="gold-divider"></div>
+    <div style="display:flex; gap:0.5rem;">
+      <button class="btn btn-outline btn-sm" onclick="loadData()">&#8635; Refresh Data</button>
+      <button class="btn btn-outline btn-sm" onclick="window.open('screen.html','_blank')">&#9654; Open Screen</button>
+    </div>
+  </div>
+
+  <!-- SETTINGS CARD -->
+  <div class="card full-width">
+    <div class="card-label">Settings</div>
+    <div class="settings-row">
+      <div>
+        <label>Speaking Time (sec)</label>
+        <input type="number" id="setting-speak" value="45" min="10" max="300">
+      </div>
+      <div>
+        <label>Hard Limit (sec)</label>
+        <input type="number" id="setting-limit" value="60" min="20" max="300">
+      </div>
+      <div>
+        <label>Random Duration (sec)</label>
+        <input type="number" id="setting-random" value="8" min="3" max="20">
+      </div>
+    </div>
+    <button class="btn btn-outline btn-sm" style="width:auto;" onclick="saveSettings()">Save Settings</button>
+  </div>
+
+  <!-- LOG CARD -->
+  <div class="card full-width">
+    <div class="card-label" style="display:flex; justify-content:space-between; align-items:center;">
+      <span>Draw Log</span>
+      <button class="btn btn-outline btn-sm" onclick="loadLog()">&#8635; Refresh</button>
+    </div>
+    <table class="log-table" id="log-table">
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>MC Code</th>
+          <th>Name</th>
+          <th>Keyword (TH)</th>
+          <th>Keyword (EN)</th>
+        </tr>
+      </thead>
+      <tbody id="log-body">
+        <tr><td colspan="5" style="color:var(--text-muted); text-align:center; padding:1rem;">No draws yet</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// CONFIG — set this to your deployed Apps Script URL
+// ═══════════════════════════════════════════════════════════════
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwOjFZ-TaqEoZQQQ3-8vjc00pL7DBt0GRcTQAVznkluW_QGyx_UdV79HUro6q5mAH2Q/exec';
+
+// ── Local state ──
+let contestants = [];
+let timerInterval = null;
+let timerSeconds = 0;
+let currentState = 'IDLE';
+let pollInterval = null;
+
+// ── Notification ──
+function notify(msg, type = 'info', dur = 3000) {
+  const el = document.getElementById('notification');
+  el.textContent = msg;
+  el.className = `show ${type}`;
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.className = ''; }, dur);
+}
+
+// ── API helper ──
+async function api(params) {
+  const url = new URL(APPS_SCRIPT_URL);
+  for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
+  const res = await fetch(url.toString(), { cache: 'no-store' });
+  return await res.json();
+}
+
+async function apiPost(body) {
+  const res = await fetch(APPS_SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return await res.json();
+}
+
+// ── Load contestants ──
+async function loadData() {
+  if (APPS_SCRIPT_URL === 'https://script.google.com/macros/s/AKfycbwOjFZ-TaqEoZQQQ3-8vjc00pL7DBt0GRcTQAVznkluW_QGyx_UdV79HUro6q5mAH2Q/exec') {
+    loadDemoData();
+    return;
+  }
+  try {
+    const data = await api({ action: 'getContestants' });
+    contestants = data.contestants || [];
+    renderContestantSelect();
+    loadLog();
+    loadSettings();
+    notify('Data refreshed', 'success');
+  } catch (e) {
+    notify('Failed to load data', 'error');
+  }
+}
+
+function loadDemoData() {
+  contestants = [
+    { id: 1, mc_code: 'MC01', name: 'สมชาย ใจดี', status: 'Waiting' },
+    { id: 2, mc_code: 'MC02', name: 'วิภา รักษ์', status: 'Waiting' },
+    { id: 3, mc_code: 'MC03', name: 'ธนพล ศรีวิลัย', status: 'Done' },
+    { id: 4, mc_code: 'MC04', name: 'ปราณี มงคล', status: 'Waiting' },
+  ];
+  renderContestantSelect();
+  notify('Demo mode — connect Apps Script URL to go live', 'info', 5000);
+}
+
+function renderContestantSelect() {
+  const sel = document.getElementById('contestant-select');
+  sel.innerHTML = '<option value="">— Select Contestant —</option>';
+  contestants.forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c.id;
+    opt.textContent = `${c.mc_code} — ${c.name}`;
+    if (c.status === 'Done') opt.textContent += ' ✓';
+    sel.appendChild(opt);
+  });
+  updateDrawButton();
+}
+
+document.getElementById('contestant-select').addEventListener('change', () => {
+  updateDrawButton();
+  updateContestantStatus();
+});
+
+function updateContestantStatus() {
+  const id = document.getElementById('contestant-select').value;
+  const row = document.getElementById('contestant-status-row');
+  if (!id) { row.textContent = ''; return; }
+  const c = contestants.find(x => x.id == id);
+  if (!c) { row.textContent = ''; return; }
+  if (c.status === 'Done') {
+    row.innerHTML = `<span class="status-badge status-done">DONE</span>`;
+  } else if (c.status === 'Current') {
+    row.innerHTML = `<span class="status-badge status-current">CURRENT</span>`;
+  } else {
+    row.innerHTML = `<span class="status-badge status-waiting">WAITING</span>`;
+  }
+}
+
+function updateDrawButton() {
+  const sel = document.getElementById('contestant-select');
+  document.getElementById('btn-draw').disabled = !sel.value;
+}
+
+// ── Start Draw ──
+async function startDraw() {
+  const sel = document.getElementById('contestant-select');
+  const id = sel.value;
+  if (!id) return notify('Please select a contestant', 'error');
+
+  const btn = document.getElementById('btn-draw');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>';
+
+  if (APPS_SCRIPT_URL === 'https://script.google.com/macros/s/AKfycbwOjFZ-TaqEoZQQQ3-8vjc00pL7DBt0GRcTQAVznkluW_QGyx_UdV79HUro6q5mAH2Q/exec') {
+    await new Promise(r => setTimeout(r, 800));
+    const c = contestants.find(x => x.id == id);
+    simulateDraw(c);
+    btn.innerHTML = '✦ &nbsp; START DRAW &nbsp; ✦';
+    return;
+  }
+
+  try {
+    const speakTime = parseInt(document.getElementById('setting-speak').value) || 45;
+    const hardLimit = parseInt(document.getElementById('setting-limit').value) || 60;
+    const data = await apiPost({
+      action: 'drawKeyword',
+      contestantId: id,
+      speakTime, hardLimit,
+    });
+    if (data.success) {
+      notify(`✦ Drew: ${data.keyword.th}`, 'success');
+      updateStateDisplay({ state: 'RANDOMIZING', keyword: data.keyword, ...contestants.find(x => x.id == id) });
+    } else {
+      notify(data.error || 'Draw failed', 'error');
+    }
+  } catch (e) {
+    notify('Connection error', 'error');
+  }
+  btn.innerHTML = '✦ &nbsp; START DRAW &nbsp; ✦';
+  btn.disabled = false;
+}
+
+// ── Emergency Stop ──
+async function emergencyStop() {
+  if (!confirm('Stop the current round?')) return;
+  clearTimerAdmin();
+  if (APPS_SCRIPT_URL !== 'https://script.google.com/macros/s/AKfycbwOjFZ-TaqEoZQQQ3-8vjc00pL7DBt0GRcTQAVznkluW_QGyx_UdV79HUro6q5mAH2Q/exec') {
+    await apiPost({ action: 'emergencyStop' });
+  }
+  updateStateDisplay({ state: 'END' });
+  notify('Round stopped', 'error');
+}
+
+// ── Reset ──
+async function resetRound() {
+  clearTimerAdmin();
+  if (APPS_SCRIPT_URL !== 'https://script.google.com/macros/s/AKfycbwOjFZ-TaqEoZQQQ3-8vjc00pL7DBt0GRcTQAVznkluW_QGyx_UdV79HUro6q5mAH2Q/exec') {
+    await apiPost({ action: 'resetRound' });
+  }
+  updateStateDisplay({ state: 'IDLE' });
+  document.getElementById('current-keyword-display').textContent = '—';
+  notify('Round reset', 'info');
+}
+
+// ── Next Contestant ──
+async function nextContestant() {
+  clearTimerAdmin();
+  if (APPS_SCRIPT_URL !== 'https://script.google.com/macros/s/AKfycbwOjFZ-TaqEoZQQQ3-8vjc00pL7DBt0GRcTQAVznkluW_QGyx_UdV79HUro6q5mAH2Q/exec') {
+    await apiPost({ action: 'nextContestant' });
+  }
+  updateStateDisplay({ state: 'IDLE' });
+  document.getElementById('current-keyword-display').textContent = '—';
+  notify('Ready for next contestant', 'info');
+}
+
+// ── Save Settings ──
+async function saveSettings() {
+  const settings = {
+    SPEAKING_TIME: document.getElementById('setting-speak').value,
+    HARD_LIMIT: document.getElementById('setting-limit').value,
+    RANDOM_TIME: document.getElementById('setting-random').value,
+  };
+  if (APPS_SCRIPT_URL !== 'https://script.google.com/macros/s/AKfycbwOjFZ-TaqEoZQQQ3-8vjc00pL7DBt0GRcTQAVznkluW_QGyx_UdV79HUro6q5mAH2Q/exec') {
+    await apiPost({ action: 'saveSettings', settings });
+  }
+  notify('Settings saved', 'success');
+}
+
+async function loadSettings() {
+  if (APPS_SCRIPT_URL === 'https://script.google.com/macros/s/AKfycbwOjFZ-TaqEoZQQQ3-8vjc00pL7DBt0GRcTQAVznkluW_QGyx_UdV79HUro6q5mAH2Q/exec') return;
+  try {
+    const data = await api({ action: 'getSettings' });
+    if (data.SPEAKING_TIME) document.getElementById('setting-speak').value = data.SPEAKING_TIME;
+    if (data.HARD_LIMIT)    document.getElementById('setting-limit').value  = data.HARD_LIMIT;
+    if (data.RANDOM_TIME)   document.getElementById('setting-random').value = data.RANDOM_TIME;
+  } catch {}
+}
+
+// ── Load Log ──
+async function loadLog() {
+  if (APPS_SCRIPT_URL === 'https://script.google.com/macros/s/AKfycbwOjFZ-TaqEoZQQQ3-8vjc00pL7DBt0GRcTQAVznkluW_QGyx_UdV79HUro6q5mAH2Q/exec') return;
+  try {
+    const data = await api({ action: 'getLog' });
+    renderLog(data.log || []);
+  } catch {}
+}
+
+function renderLog(log) {
+  const tbody = document.getElementById('log-body');
+  if (!log.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="color:var(--text-muted); text-align:center; padding:1rem;">No draws yet</td></tr>';
+    return;
+  }
+  tbody.innerHTML = log.reverse().slice(0, 50).map(entry => `
+    <tr>
+      <td>${entry.time || '—'}</td>
+      <td>${entry.mc_code || '—'}</td>
+      <td>${entry.name || '—'}</td>
+      <td class="keyword-cell">${entry.keyword_th || '—'}</td>
+      <td>${entry.keyword_en || '—'}</td>
+    </tr>
+  `).join('');
+}
+
+// ── State Display ──
+function updateStateDisplay(data) {
+  currentState = data.state || 'IDLE';
+  const dot = document.getElementById('state-dot');
+  const txt = document.getElementById('state-text');
+
+  dot.className = 'state-dot';
+
+  switch (currentState) {
+    case 'IDLE':
+      dot.classList.add('idle');
+      txt.textContent = 'IDLE — Waiting to start';
+      break;
+    case 'INTRO':
+      dot.classList.add('active');
+      txt.textContent = `INTRO — ${data.mc_code || ''} ${data.name || ''}`;
+      break;
+    case 'RANDOMIZING':
+      dot.classList.add('active');
+      txt.textContent = `DRAWING — ${data.mc_code || ''}`;
+      if (data.keyword) document.getElementById('current-keyword-display').textContent = data.keyword.th;
+      startTimerAdmin();
+      break;
+    case 'COUNTDOWN':
+      dot.classList.add('running');
+      txt.textContent = `SPEAKING — ${data.mc_code || ''} ${data.name || ''}`;
+      break;
+    case 'OVERTIME':
+      dot.classList.add('overtime');
+      txt.textContent = `OVERTIME — ${data.mc_code || ''}`;
+      break;
+    case 'END':
+      dot.classList.add('ended');
+      txt.textContent = 'ENDED — Round complete';
+      clearTimerAdmin();
+      break;
+  }
+}
+
+// ── Admin Timer ──
+function startTimerAdmin() {
+  clearTimerAdmin();
+  timerSeconds = 0;
+  const speakTime = parseInt(document.getElementById('setting-speak').value) || 45;
+  const hardLimit = parseInt(document.getElementById('setting-limit').value) || 60;
+  timerInterval = setInterval(() => {
+    timerSeconds++;
+    const num = document.getElementById('admin-timer-num');
+    const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+    const s = String(timerSeconds % 60).padStart(2, '0');
+    num.textContent = `${m}:${s}`;
+    num.classList.remove('orange', 'red');
+    if (timerSeconds >= speakTime) {
+      num.classList.add('red');
+      if (timerSeconds === speakTime) notify('⏰ Speaking time reached!', 'info');
+    } else if (timerSeconds >= speakTime - 10) {
+      num.classList.add('orange');
+    }
+    if (timerSeconds >= hardLimit) {
+      notify('🔔 Hard limit reached — round ended', 'error', 4000);
+      clearTimerAdmin();
+    }
+  }, 1000);
+}
+
+function clearTimerAdmin() {
+  clearInterval(timerInterval);
+  timerSeconds = 0;
+  document.getElementById('admin-timer-num').textContent = '00:00';
+  document.getElementById('admin-timer-num').className = '';
+}
+
+// ── Demo simulation ──
+function simulateDraw(c) {
+  if (!c) return;
+  const keywords = ['น้ำ / Water','ความมุ่งมั่น / Commitment','ความฝัน / Dream','อนาคต / Future','ความรัก / Love'];
+  const kw = keywords[Math.floor(Math.random() * keywords.length)].split(' / ');
+  updateStateDisplay({
+    state: 'RANDOMIZING',
+    mc_code: c.mc_code,
+    name: c.name,
+    keyword: { th: kw[0], en: kw[1] }
+  });
+  notify(`✦ Demo draw: ${kw[0]} (${kw[1]})`, 'success');
+}
+
+// ── Poll live state ──
+async function pollLiveState() {
+  if (APPS_SCRIPT_URL === 'https://script.google.com/macros/s/AKfycbwOjFZ-TaqEoZQQQ3-8vjc00pL7DBt0GRcTQAVznkluW_QGyx_UdV79HUro6q5mAH2Q/exec') return;
+  try {
+    const data = await api({ action: 'getLiveState' });
+    updateStateDisplay(data);
+  } catch {}
+}
+
+// ── Init ──
+loadData();
+pollInterval = setInterval(pollLiveState, 2000);
+</script>
+</body>
+</html>

@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE AMBER HOUR – MC ED KKU 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --gold: #D7B17A;
+    --gold-bright: #F0D09A;
+    --gold-deep: #A07840;
+    --bronze: #8B5E1A;
+    --cream: #EDE0C4;
+    --amber: #C08030;
+    --red-warn: #FF4444;
+    --orange-warn: #FF7B00;
+    --bg0: #000000;
+    --bg1: #0A0502;
+    --bg2: #120701;
+    --bg3: #1C0F05;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg0);
+    overflow: hidden;
+    font-family: 'Cinzel', serif;
+    color: var(--cream);
+  }
+
+  /* ── PARTICLES ── */
+  #particles {
+    position: fixed; inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--gold);
+    opacity: 0;
+    animation: floatParticle linear infinite;
+  }
+
+  @keyframes floatParticle {
+    0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+    10%  { opacity: 0.6; }
+    90%  { opacity: 0.3; }
+    100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+  }
+
+  /* ── BACKGROUND GLOW ── */
+  #bg-glow {
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse 60% 40% at 50% 60%, rgba(140,80,20,0.18) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+    transition: opacity 1s;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  #app {
+    position: relative; z-index: 1;
+    width: 100vw; height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: space-between;
+    padding: 2.5vh 4vw 3vh;
+  }
+
+  /* ── HEADER ── */
+  #header {
+    text-align: center;
+    opacity: 0;
+    animation: fadeInDown 1.2s ease 0.3s forwards;
+  }
+  #header h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.2rem, 3.5vw, 2.6rem);
+    font-weight: 700;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-shadow: 0 0 40px rgba(215,177,122,0.5);
+  }
+  #header .subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.55rem, 1.1vw, 0.85rem);
+    letter-spacing: 0.5em;
+    color: var(--gold-deep);
+    margin-top: 0.4em;
+  }
+  #header .round-label {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(0.7rem, 1.3vw, 1rem);
+    letter-spacing: 0.2em;
+    color: var(--cream);
+    opacity: 0.7;
+    margin-top: 0.3em;
+  }
+
+  /* ── STAGE ── */
+  #stage {
+    flex: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    width: 100%;
+    position: relative;
+  }
+
+  /* ── CONTESTANT INFO ── */
+  #contestant-block {
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.8s, transform 0.8s;
+    transform: translateY(30px);
+    margin-bottom: 3vh;
+  }
+  #contestant-block.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  #mc-code {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1rem, 2.5vw, 1.8rem);
+    letter-spacing: 0.4em;
+    color: var(--gold-deep);
+  }
+  #mc-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.6rem, 5vw, 4rem);
+    font-weight: 300;
+    letter-spacing: 0.15em;
+    color: var(--cream);
+    margin-top: 0.2em;
+    line-height: 1.1;
+  }
+
+  /* ── KEYWORD DISPLAY ── */
+  #keyword-block {
+    text-align: center;
+    position: relative;
+    min-height: 30vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+
+  /* Storm container (random flying keywords) */
+  #keyword-storm {
+    position: absolute;
+    width: 80vw; height: 30vh;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .storm-word {
+    position: absolute;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1rem, 2.5vw, 2rem);
+    font-weight: 400;
+    color: var(--gold);
+    opacity: 0;
+    pointer-events: none;
+    transition: none;
+    white-space: nowrap;
+  }
+
+  /* Destiny text */
+  #destiny-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2.2vw, 1.6rem);
+    letter-spacing: 0.25em;
+    color: var(--gold-deep);
+    opacity: 0;
+    transition: opacity 0.8s;
+    position: absolute;
+    top: -2em;
+  }
+  #destiny-text.visible { opacity: 1; }
+
+  /* Main keyword */
+  #keyword-th {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 10vw, 8rem);
+    font-weight: 600;
+    color: var(--cream);
+    letter-spacing: 0.08em;
+    line-height: 1;
+    opacity: 0;
+    transform: scale(0.7);
+    transition: opacity 0.6s, transform 0.6s, filter 0.6s, color 0.6s, text-shadow 0.6s;
+    filter: blur(20px);
+    text-shadow: 0 0 80px rgba(215,177,122,0);
+  }
+  #keyword-th.revealed {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+    text-shadow: 0 0 60px rgba(215,177,122,0.6), 0 0 120px rgba(215,177,122,0.3);
+  }
+  #keyword-th.pulse-glow {
+    animation: kwPulse 2s ease-in-out infinite;
+  }
+
+  #keyword-en {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: clamp(1.2rem, 3.5vw, 2.8rem);
+    font-weight: 300;
+    color: var(--gold);
+    letter-spacing: 0.2em;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.8s 0.3s, transform 0.8s 0.3s;
+    margin-top: 0.3em;
+  }
+  #keyword-en.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @keyframes kwPulse {
+    0%, 100% { transform: scale(1); }
+    50%       { transform: scale(1.03); }
+  }
+
+  /* ── PARTICLE EXPLOSION ── */
+  #explosion-canvas {
+    position: absolute;
+    pointer-events: none;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px; height: 600px;
+    max-width: 90vw; max-height: 90vw;
+  }
+
+  /* ── FLASH OVERLAY ── */
+  #flash {
+    position: fixed; inset: 0;
+    background: #FFF8E7;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 100;
+    transition: opacity 0.08s;
+  }
+
+  /* ── BLACKOUT ── */
+  #blackout {
+    position: fixed; inset: 0;
+    background: #000;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 200;
+    transition: opacity 2s;
+  }
+  #blackout.active { opacity: 1; pointer-events: all; }
+
+  /* ── TIMER ── */
+  #timer-block {
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.6s;
+  }
+  #timer-block.visible { opacity: 1; }
+
+  #timer-display {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    color: var(--gold);
+    transition: color 0.5s, text-shadow 0.5s;
+    line-height: 1;
+  }
+  #timer-display.warn-orange {
+    color: var(--orange-warn);
+    text-shadow: 0 0 30px rgba(255,123,0,0.5);
+  }
+  #timer-display.warn-red {
+    color: var(--red-warn);
+    text-shadow: 0 0 40px rgba(255,68,68,0.6);
+    animation: timerPulse 0.7s ease-in-out infinite;
+  }
+  @keyframes timerPulse {
+    0%, 100% { transform: scale(1); }
+    50%       { transform: scale(1.08); }
+  }
+
+  #time-limit-label {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.7rem, 1.5vw, 1rem);
+    letter-spacing: 0.4em;
+    color: var(--red-warn);
+    opacity: 0;
+    transition: opacity 0.4s;
+    margin-top: 0.3em;
+  }
+  #time-limit-label.visible { opacity: 1; }
+
+  /* ── IDLE STATE ── */
+  #idle-block {
+    text-align: center;
+    opacity: 0;
+    transition: opacity 1s;
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  #idle-block.visible { opacity: 1; }
+  #idle-ornament {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(0.8rem, 1.5vw, 1.1rem);
+    letter-spacing: 0.4em;
+    color: var(--gold-deep);
+    animation: idlePulse 3s ease-in-out infinite;
+  }
+  @keyframes idlePulse {
+    0%, 100% { opacity: 0.4; }
+    50%       { opacity: 0.9; }
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    width: 120px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-deep), transparent);
+    margin: 0.8em auto;
+  }
+
+  /* ── WAITING FOR NEXT ── */
+  #next-prompt {
+    position: fixed; bottom: 4vh; left: 50%; transform: translateX(-50%);
+    text-align: center;
+    opacity: 0;
+    transition: opacity 0.8s;
+    z-index: 5;
+  }
+  #next-prompt.visible { opacity: 1; }
+  #next-prompt p {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.6rem, 1.2vw, 0.9rem);
+    letter-spacing: 0.35em;
+    color: var(--gold-deep);
+  }
+
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* heartbeat dot */
+  #heartbeat {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 50;
+  }
+</style>
+</head>
+<body>
+
+<div id="particles"></div>
+<div id="bg-glow"></div>
+<div id="flash"></div>
+<div id="blackout"></div>
+<div id="heartbeat"></div>
+
+<div id="app">
+  <!-- Header -->
+  <div id="header">
+    <h1>THE AMBER HOUR</h1>
+    <div class="subtitle">MC &nbsp; ED &nbsp; KKU &nbsp; 2026</div>
+    <div class="round-label">รอบคีย์เวิร์ด &nbsp;·&nbsp; Keyword Round</div>
+  </div>
+
+  <!-- Stage -->
+  <div id="stage">
+    <!-- Idle -->
+    <div id="idle-block" class="visible">
+      <div class="divider"></div>
+      <div id="idle-ornament">✦ &nbsp; AWAITING CONTESTANT &nbsp; ✦</div>
+      <div class="divider"></div>
+    </div>
+
+    <!-- Contestant -->
+    <div id="contestant-block">
+      <div id="mc-code"></div>
+      <div id="mc-name"></div>
+    </div>
+
+    <!-- Keyword area -->
+    <div id="keyword-block">
+      <canvas id="explosion-canvas" width="600" height="600"></canvas>
+      <div id="keyword-storm"></div>
+      <div id="destiny-text">✦ &nbsp; Destiny is choosing... &nbsp; ✦</div>
+      <div id="keyword-th"></div>
+      <div id="keyword-en"></div>
+    </div>
+  </div>
+
+  <!-- Timer -->
+  <div id="timer-block">
+    <div id="timer-display">01:00</div>
+    <div id="time-limit-label">TIME LIMIT</div>
+  </div>
+</div>
+
+<div id="next-prompt">
+  <div class="divider"></div>
+  <p>✦ &nbsp; AWAITING NEXT CONTESTANT &nbsp; ✦</p>
+  <div class="divider"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// CONFIG  ─ change SHEET_URL to your deployed Apps Script URL
+// ═══════════════════════════════════════════════════════════════
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwOjFZ-TaqEoZQQQ3-8vjc00pL7DBt0GRcTQAVznkluW_QGyx_UdV79HUro6q5mAH2Q/exec';
+const POLL_INTERVAL = 800; // ms
+
+// ═══════════════════════════════════════════════════════════════
+// PARTICLES
+// ═══════════════════════════════════════════════════════════════
+const particleContainer = document.getElementById('particles');
+const PARTICLE_COUNT = 35;
+for (let i = 0; i < PARTICLE_COUNT; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = Math.random() * 3 + 1;
+  p.style.cssText = `
+    width: ${size}px; height: ${size}px;
+    left: ${Math.random() * 100}%;
+    animation-duration: ${Math.random() * 12 + 8}s;
+    animation-delay: ${Math.random() * 15}s;
+    opacity: 0;
+  `;
+  particleContainer.appendChild(p);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// AUDIO (Web Audio API — no external files needed)
+// ═══════════════════════════════════════════════════════════════
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+
+function initAudio() {
+  if (!audioCtx) audioCtx = new AudioCtx();
+}
+
+function playTone(freq, type, duration, gain = 0.3, fadeOut = true) {
+  if (!audioCtx) return;
+  const osc = audioCtx.createOscillator();
+  const gainNode = audioCtx.createGain();
+  osc.connect(gainNode);
+  gainNode.connect(audioCtx.destination);
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  gainNode.gain.setValueAtTime(gain, audioCtx.currentTime);
+  if (fadeOut) gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+function playHeartbeat() {
+  playTone(80, 'sine', 0.15, 0.4);
+  setTimeout(() => playTone(70, 'sine', 0.12, 0.35), 200);
+}
+
+function playWhoosh() {
+  if (!audioCtx) return;
+  const bufferSize = audioCtx.sampleRate * 0.4;
+  const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+  const src = audioCtx.createBufferSource();
+  src.buffer = buffer;
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(600, audioCtx.currentTime);
+  filter.frequency.exponentialRampToValueAtTime(200, audioCtx.currentTime + 0.4);
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.5, audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
+  src.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
+  src.start(); src.stop(audioCtx.currentTime + 0.4);
+}
+
+function playImpact() {
+  playTone(60, 'sawtooth', 0.6, 0.5);
+  playTone(120, 'square', 0.3, 0.3);
+  playWhoosh();
+}
+
+function playBell() {
+  playTone(880, 'sine', 1.2, 0.4);
+  playTone(1320, 'sine', 0.8, 0.2);
+}
+
+function playTick() {
+  playTone(1200, 'square', 0.06, 0.15);
+}
+
+function playGong() {
+  playTone(55, 'sine', 3, 0.7);
+  playTone(110, 'sine', 2, 0.4);
+  playTone(82, 'sine', 2.5, 0.3);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// EXPLOSION CANVAS PARTICLES
+// ═══════════════════════════════════════════════════════════════
+const expCanvas = document.getElementById('explosion-canvas');
+const expCtx = expCanvas.getContext('2d');
+let expParticles = [];
+
+function triggerExplosion() {
+  expParticles = [];
+  const count = 80;
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+    const speed = Math.random() * 6 + 2;
+    expParticles.push({
+      x: 300, y: 300,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      size: Math.random() * 4 + 1,
+      opacity: 1,
+      color: Math.random() > 0.5 ? '#D7B17A' : '#F0D09A',
+    });
+  }
+  requestAnimationFrame(animateExplosion);
+}
+
+function animateExplosion() {
+  expCtx.clearRect(0, 0, 600, 600);
+  let alive = false;
+  for (const p of expParticles) {
+    p.x += p.vx; p.y += p.vy;
+    p.vy += 0.1;
+    p.opacity -= 0.018;
+    if (p.opacity > 0) {
+      alive = true;
+      expCtx.globalAlpha = p.opacity;
+      expCtx.fillStyle = p.color;
+      expCtx.beginPath();
+      expCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      expCtx.fill();
+    }
+  }
+  expCtx.globalAlpha = 1;
+  if (alive) requestAnimationFrame(animateExplosion);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FLASH
+// ═══════════════════════════════════════════════════════════════
+function doFlash() {
+  const f = document.getElementById('flash');
+  f.style.opacity = '1';
+  setTimeout(() => { f.style.transition = 'opacity 0.6s'; f.style.opacity = '0'; }, 80);
+  setTimeout(() => { f.style.transition = ''; }, 700);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// STATE MACHINE
+// ═══════════════════════════════════════════════════════════════
+let STATE = 'IDLE';
+let timerInterval = null;
+let timerSeconds = 0;
+let heartbeatInterval = null;
+let stormInterval = null;
+let pollInterval = null;
+let lastStateJSON = '';
+
+const el = {
+  idle:        document.getElementById('idle-block'),
+  contestant:  document.getElementById('contestant-block'),
+  mcCode:      document.getElementById('mc-code'),
+  mcName:      document.getElementById('mc-name'),
+  stormEl:     document.getElementById('keyword-storm'),
+  destinyText: document.getElementById('destiny-text'),
+  kwTh:        document.getElementById('keyword-th'),
+  kwEn:        document.getElementById('keyword-en'),
+  timerBlock:  document.getElementById('timer-block'),
+  timerDisp:   document.getElementById('timer-display'),
+  timeLimitLbl:document.getElementById('time-limit-label'),
+  blackout:    document.getElementById('blackout'),
+  nextPrompt:  document.getElementById('next-prompt'),
+  heartbeat:   document.getElementById('heartbeat'),
+};
+
+function formatTime(s) {
+  const m = String(Math.floor(s / 60)).padStart(2, '0');
+  const sec = String(s % 60).padStart(2, '0');
+  return `${m}:${sec}`;
+}
+
+function setTimerColor(s, limit) {
+  el.timerDisp.classList.remove('warn-orange', 'warn-red');
+  el.timeLimitLbl.classList.remove('visible');
+  if (s > limit) {
+    el.timerDisp.classList.add('warn-red');
+    el.timeLimitLbl.classList.add('visible');
+  } else if (s > limit - 10) {
+    el.timerDisp.classList.add('warn-orange');
+  }
+}
+
+// ── IDLE ──
+function enterIdle() {
+  STATE = 'IDLE';
+  el.idle.classList.add('visible');
+  el.contestant.classList.remove('visible');
+  el.timerBlock.style.opacity = '0';
+  el.nextPrompt.classList.remove('visible');
+  el.blackout.classList.remove('active');
+  el.kwTh.classList.remove('revealed', 'pulse-glow');
+  el.kwEn.classList.remove('revealed');
+  el.destinyText.classList.remove('visible');
+  el.kwTh.textContent = '';
+  el.kwEn.textContent = '';
+  el.timerDisp.classList.remove('warn-orange', 'warn-red');
+  el.timeLimitLbl.classList.remove('visible');
+  clearInterval(timerInterval);
+  clearInterval(heartbeatInterval);
+  clearStorm();
+  el.timerDisp.textContent = formatTime(0);
+}
+
+// ── INTRO: show contestant ──
+function enterIntro(data) {
+  STATE = 'INTRO';
+  el.idle.classList.remove('visible');
+  el.mcCode.textContent = data.mc_code;
+  el.mcName.textContent = data.name;
+  el.contestant.classList.add('visible');
+  el.kwTh.textContent = '';
+  el.kwEn.textContent = '';
+  el.kwTh.classList.remove('revealed', 'pulse-glow');
+  el.kwEn.classList.remove('revealed');
+  el.timerBlock.style.opacity = '0';
+  el.timeLimitLbl.classList.remove('visible');
+  el.timerDisp.classList.remove('warn-orange', 'warn-red');
+}
+
+// ── RANDOMIZING: keyword storm ──
+let allKeywordTexts = [];
+
+function enterRandomizing(data) {
+  STATE = 'RANDOMIZING';
+  initAudio();
+  allKeywordTexts = data.allKeywords || [];
+  el.stormEl.style.opacity = '1';
+  runStorm(data.keyword);
+}
+
+function runStorm(finalKeyword) {
+  const stormEl = el.stormEl;
+  stormEl.innerHTML = '';
+
+  // Create storm words
+  const words = [...allKeywordTexts].sort(() => Math.random() - 0.5).slice(0, 16);
+  if (!words.includes(finalKeyword.th)) words[words.length - 1] = finalKeyword.th;
+
+  const stormWords = [];
+  for (let i = 0; i < words.length; i++) {
+    const div = document.createElement('div');
+    div.className = 'storm-word';
+    div.textContent = words[i];
+    stormEl.appendChild(div);
+    stormWords.push(div);
+  }
+
+  let frame = 0;
+  const totalFrames = 220; // ~8s at 60fps... drive by time instead
+  const startTime = Date.now();
+  const STORM_DURATION = 7500; // ms fast storm
+  const SLOWDOWN_START = 5000;
+
+  let heartCount = 0;
+
+  function stormFrame() {
+    if (STATE !== 'RANDOMIZING') return;
+    const elapsed = Date.now() - startTime;
+
+    const progress = Math.min(elapsed / STORM_DURATION, 1);
+    // speed: fast → slow
+    let speed = 1 - (Math.max(0, elapsed - SLOWDOWN_START) / (STORM_DURATION - SLOWDOWN_START)) * 0.92;
+    const interval = 80 + (1 - speed) * 500;
+
+    // heartbeat
+    if (elapsed - heartCount * 400 > 400 && elapsed < SLOWDOWN_START) {
+      playHeartbeat();
+      heartCount++;
+    }
+
+    // Update visible word
+    const showIdx = Math.floor(Math.random() * stormWords.length);
+    stormWords.forEach((w, i) => {
+      if (i === showIdx) {
+        const x = (Math.random() - 0.5) * 60;
+        const y = (Math.random() - 0.5) * 40;
+        w.style.transform = `translate(${x}px, ${y}px)`;
+        w.style.opacity = '1';
+        w.style.fontSize = `clamp(1.2rem, ${2 + Math.random() * 2}vw, ${2.5 + Math.random()}rem)`;
+        w.style.color = Math.random() > 0.3 ? 'var(--gold)' : 'var(--cream)';
+        w.style.filter = elapsed > SLOWDOWN_START ? `blur(${(1 - speed) * 8}px)` : 'none';
+      } else {
+        // Others dim
+        w.style.opacity = Math.random() > 0.85 ? '0.3' : '0';
+      }
+    });
+
+    if (elapsed < STORM_DURATION) {
+      setTimeout(stormFrame, interval);
+    } else {
+      // Storm ends → Slowdown to final word
+      enterSlowReveal(stormWords, finalKeyword);
+    }
+  }
+
+  stormFrame();
+}
+
+function enterSlowReveal(stormWords, finalKeyword) {
+  STATE = 'REVEAL_ANIM';
+  let remaining = 6;
+  const revealEl = stormWords[stormWords.length - 1];
+
+  function slowStep() {
+    // Show only final keyword with blur reducing
+    stormWords.forEach((w, i) => {
+      if (i < stormWords.length - 1) {
+        w.style.opacity = '0';
+      }
+    });
+    const blur = remaining * 2.5;
+    revealEl.style.opacity = '1';
+    revealEl.style.fontSize = 'clamp(3rem, 8vw, 6rem)';
+    revealEl.style.color = 'var(--cream)';
+    revealEl.style.transform = 'translate(0, 0)';
+    revealEl.style.filter = `blur(${blur}px)`;
+    revealEl.textContent = finalKeyword.th;
+    remaining--;
+
+    if (remaining > 0) {
+      setTimeout(slowStep, 280);
+    } else {
+      // FLASH + EXPLOSION
+      setTimeout(() => {
+        doFlash();
+        playImpact();
+        enterReveal(stormWords, finalKeyword);
+      }, 400);
+    }
+  }
+  slowStep();
+}
+
+function clearStorm() {
+  el.stormEl.style.opacity = '0';
+  el.stormEl.innerHTML = '';
+}
+
+// ── REVEAL ──
+function enterReveal(stormWords, finalKeyword) {
+  STATE = 'REVEAL';
+  clearStorm();
+
+  // Show destiny text briefly
+  el.destinyText.classList.add('visible');
+  setTimeout(() => {
+    el.destinyText.classList.remove('visible');
+    // Reveal keyword
+    el.kwTh.textContent = finalKeyword.th;
+    el.kwEn.textContent = finalKeyword.en;
+    el.kwTh.classList.add('revealed');
+    el.kwEn.classList.add('revealed');
+    triggerExplosion();
+
+    setTimeout(() => {
+      el.kwTh.classList.add('pulse-glow');
+      // Start timer
+      enterCountdown(finalKeyword.speakTime, finalKeyword.hardLimit);
+    }, 800);
+  }, 1800);
+}
+
+// ── COUNTDOWN ──
+function enterCountdown(speakTime, hardLimit) {
+  STATE = 'COUNTDOWN';
+  timerSeconds = 0;
+  el.timerDisp.textContent = formatTime(timerSeconds);
+  el.timerBlock.style.opacity = '1';
+  el.timerDisp.classList.remove('warn-orange', 'warn-red');
+  el.timeLimitLbl.classList.remove('visible');
+
+  timerInterval = setInterval(() => {
+    timerSeconds++;
+    el.timerDisp.textContent = formatTime(timerSeconds);
+    setTimerColor(timerSeconds, speakTime);
+
+    if (timerSeconds === speakTime - 10) {
+      playTick();
+    }
+    if (timerSeconds >= speakTime - 5 && timerSeconds < speakTime) {
+      playTick();
+    }
+    if (timerSeconds === speakTime) {
+      playBell();
+      STATE = 'OVERTIME';
+    }
+    if (timerSeconds === hardLimit) {
+      clearInterval(timerInterval);
+      playGong();
+      enterEnd();
+    }
+  }, 1000);
+}
+
+// ── END / BLACKOUT ──
+function enterEnd() {
+  STATE = 'END';
+  clearInterval(timerInterval);
+  el.blackout.classList.add('active');
+  setTimeout(() => {
+    el.nextPrompt.classList.add('visible');
+  }, 2500);
+}
+
+// ── RESET ──
+function enterReset() {
+  STATE = 'RESET';
+  clearInterval(timerInterval);
+  el.kwTh.classList.remove('revealed', 'pulse-glow');
+  el.kwEn.classList.remove('revealed');
+  el.kwTh.textContent = '';
+  el.kwEn.textContent = '';
+  el.timerBlock.style.opacity = '0';
+  el.nextPrompt.classList.remove('visible');
+  el.blackout.classList.remove('active');
+  el.timeLimitLbl.classList.remove('visible');
+  el.timerDisp.classList.remove('warn-orange', 'warn-red');
+  setTimeout(() => enterIdle(), 500);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// POLLING — reads LIVE_STATE from Apps Script
+// ═══════════════════════════════════════════════════════════════
+async function fetchLiveState() {
+  try {
+    const res = await fetch(`${APPS_SCRIPT_URL}?action=getLiveState`, { cache: 'no-store' });
+    const data = await res.json();
+    handleStateUpdate(data);
+  } catch (e) {
+    // silently ignore network errors
+  }
+}
+
+function handleStateUpdate(data) {
+  const key = JSON.stringify(data);
+  if (key === lastStateJSON) return;
+  lastStateJSON = key;
+
+  const newState = data.state;
+
+  if (newState === 'IDLE' || newState === 'RESET') {
+    if (STATE !== 'IDLE') enterIdle();
+    return;
+  }
+  if (newState === 'INTRO') {
+    enterIntro(data);
+    return;
+  }
+  if (newState === 'RANDOMIZING') {
+    if (STATE === 'INTRO') enterRandomizing(data);
+    return;
+  }
+  if (newState === 'END') {
+    if (STATE !== 'END') enterEnd();
+    return;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+document.addEventListener('click', initAudio, { once: true });
+document.addEventListener('keydown', initAudio, { once: true });
+
+// Demo mode — auto demo when no URL configured
+if (APPS_SCRIPT_URL === 'https://script.google.com/macros/s/AKfycbwOjFZ-TaqEoZQQQ3-8vjc00pL7DBt0GRcTQAVznkluW_QGyx_UdV79HUro6q5mAH2Q/exec') {
+  runDemoMode();
+} else {
+  pollInterval = setInterval(fetchLiveState, POLL_INTERVAL);
+  fetchLiveState();
+}
+
+function runDemoMode() {
+  console.log('DEMO MODE — connect APPS_SCRIPT_URL to go live');
+  // Show idle for 2s, then demo contestant
+  setTimeout(() => {
+    enterIntro({ mc_code: 'MC01', name: 'สมชาย ใจดี' });
+    setTimeout(() => {
+      enterRandomizing({
+        keyword: { th: 'น้ำ', en: 'Water', speakTime: 45, hardLimit: 60 },
+        allKeywords: ['น้ำ','ความฝัน','อนาคต','ความรัก','ความกล้า','สันติภาพ','ความมุ่งมั่น','โอกาส','ความเชื่อมั่น','ความหวัง','การเปลี่ยนแปลง','ความสุข','ความจริง','ศรัทธา','ความกตัญญู','พลัง']
+      });
+    }, 3500);
+  }, 2000);
+}
+</script>
+</body>
+</html>
